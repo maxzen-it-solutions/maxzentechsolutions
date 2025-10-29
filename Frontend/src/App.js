@@ -5,11 +5,13 @@ import Headers from './components/Header.jsx';
 import Register from './components/Register.jsx';
 
 
+
 function App() {
   return (
     <div className="App">
-    {/* <Headers /> */}
+    <Headers />
     {/* <Login/> */}
+    
     <Register/>
       
        </div>
