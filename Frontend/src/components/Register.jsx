@@ -1,47 +1,76 @@
+// src/components/Register.jsx
 import React, { useState } from "react";
-import { useRegisterUserMutation } from "../services/apiService";
+import { Link, useNavigate } from "react-router-dom";
+import { useRegisterUserMutation } from "../redux/api/authApi";
 
-const RegisterForm = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-    confirmPassword: "",
-  });
+export default function Register() {
+  const navigate = useNavigate();
+  const [registerUser, { isLoading }] = useRegisterUserMutation();
 
-  const [registerUser, { isLoading, error, data }] = useRegisterUserMutation();
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     try {
-      const result = await registerUser(formData).unwrap();
-      console.log("Registered:", result);
-      alert(result.message);
-      setFormData({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
+      const res = await registerUser(form).unwrap();
+
+      if (!res.success) {
+        alert(res.message || "Registration failed");
+        return;
+      }
+
+      alert("Registered successfully!");
+      navigate("/login");
     } catch (err) {
-      alert(err.message || "Registration failed");
+      console.error("Register error:", err);
+      alert("Server error");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input name="name" placeholder="Name" onChange={handleChange} />
-      <input name="email" placeholder="Email" onChange={handleChange} />
-      <input name="phone" placeholder="Phone" onChange={handleChange} />
-      <input name="password" type="password" placeholder="Password" onChange={handleChange} />
-      <input name="confirmPassword" type="password" placeholder="Confirm Password" onChange={handleChange} />
-      <button type="submit" disabled={isLoading}>
-        {isLoading ? "Registering..." : "Register"}
-      </button>
-      {error && <p style={{ color: "red" }}>{error.message}</p>}
-      {data && <p style={{ color: "green" }}>{data.message}</p>}
-    </form>
-  );
-};
+    <div className="max-w-md mx-auto mt-16 p-6 bg-white shadow-xl rounded-xl">
+      <h2 className="text-2xl font-bold mb-4 text-center">Register</h2>
 
-export default RegisterForm;
+      <form onSubmit={handleRegister}>
+        <input
+          type="text"
+          placeholder="Full Name"
+          className="w-full p-3 border rounded mb-3"
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          required
+        />
+
+        <input
+          type="email"
+          placeholder="Email"
+          className="w-full p-3 border rounded mb-3"
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          required
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          className="w-full p-3 border rounded mb-3"
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          required
+        />
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-indigo-600 text-white py-3 rounded mt-2 hover:bg-indigo-700 disabled:opacity-50"
+        >
+          {isLoading ? "Registering..." : "Register"}
+        </button>
+      </form>
+
+      <p className="text-center text-sm mt-4">
+        Already have an account?
+        <Link to="/login" className="text-indigo-600 ml-1">
+          Login
+        </Link>
+      </p>
+    </div>
+  );
+}
